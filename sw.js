@@ -1,9 +1,9 @@
 // Ambil versi terbaru dulu; pakai salinan hanya saat tidak ada internet.
-const NAMA = 'bantah-ide-1';
+const NAMA = 'celah-riset-1';
 const FILE = ['./', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(NAMA).then(c => c.addAll(FILE))); });
 self.addEventListener('activate', e => e.waitUntil(
-  caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('bantah-ide-') && n !== NAMA).map(n => caches.delete(n)))).then(() => self.clients.claim())
+  caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('celah-riset-') && n !== NAMA).map(n => caches.delete(n)))).then(() => self.clients.claim())
 ));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
