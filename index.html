@@ -57,6 +57,7 @@ body:not([data-t=ide]) header p{display:none}body:not([data-t=ide]) header{paddi
 main{max-width:760px}header>div{max-width:760px}
 @media(min-width:820px){.pick{grid-template-columns:repeat(3,1fr)}}
 .mine{border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0}.mine[data-now]{border:2px solid var(--main)}.mine .row{margin:8px 0 0}.mine p{margin:0 0 4px;overflow-wrap:anywhere}
+.btn{display:inline-flex;align-items:center;min-height:44px;font-weight:600;border:1px solid var(--soft);border-radius:8px;padding:8px 14px;color:var(--ink);text-decoration:none}.tr{margin:8px 0 0}#mkmsg:empty{display:none}
 </style>
 </head>
 <body>
@@ -70,10 +71,11 @@ main{max-width:760px}header>div{max-width:760px}
 <label for="idea">Judul atau ide kasar</label><textarea id="idea" rows="3"></textarea>
 <h3 style="margin-top:20px">Kata kunci untuk membantahnya</h3>
 <p>Tulis satu pencarian per baris, paling banyak 3 baris tiap bahasa. Pakai istilah yang mungkin dipakai penulis lain, bukan hanya istilahmu.</p>
+<div class="row"><button id="mk">Buat kata kunci dari judul</button></div><p class="soft" id="mkmsg" role="status" aria-live="polite"></p>
 <div class="three">
 <div><label for="q-id">Indonesia</label><textarea id="q-id" rows="3"></textarea></div>
-<div><label for="q-en">Inggris</label><textarea id="q-en" rows="3"></textarea></div>
-<div><label for="q-ar">Arab</label><textarea id="q-ar" rows="3" dir="rtl" lang="ar"></textarea></div>
+<div><label for="q-en">Inggris</label><textarea id="q-en" rows="3"></textarea><div class="row tr"><a class="btn" id="tr-en" target="_blank" rel="noopener">1. Terjemahkan</a><button id="ps-en">2. Tempel hasilnya</button></div></div>
+<div><label for="q-ar">Arab</label><textarea id="q-ar" rows="3" dir="rtl" lang="ar"></textarea><div class="row tr"><a class="btn" id="tr-ar" target="_blank" rel="noopener">1. Terjemahkan</a><button id="ps-ar">2. Tempel hasilnya</button></div></div>
 </div>
 <p class="bad" id="framed" hidden>Kamu membukanya di pratinjau, jadi pencarian mungkin diblokir. Unduh file ini, lalu buka di Chrome.</p>
 <div class="row"><button class="main" id="go">Bantah ide ini</button></div>
@@ -157,8 +159,8 @@ const shot=()=>JSON.stringify({...S,t:0});let mark=shot();
 const save=()=>{const n=shot();if(n!==mark){S.t=Date.now();mark=n}try{localStorage.setItem(ST,JSON.stringify(D));localStorage.setItem('peta-gap-v1-key',key);saveOk=true}catch(e){saveOk=false}};
 const lines=l=>S[l].split('\n').map(s=>s.trim()).filter(Boolean).slice(0,3);
 const note=(ls,err=[])=>$('status').replaceChildren(...ls.map(x=>el('p',{},x)),...err.map(x=>el('p',{className:'bad'},x)),...(saveOk?[]:[el('p',{className:'bad'},'Data tidak bisa disimpan di browser ini. Salin hasilnya sebelum menutup halaman.')]));
-const fill=()=>{$('idea').value=S.idea;L.forEach(l=>$('q-'+l).value=S[l])};
-fill();$('idea').oninput=e=>{S.idea=e.target.value;save()};L.forEach(l=>$('q-'+l).oninput=e=>{S[l]=e.target.value;save()});
+const fill=()=>{$('idea').value=S.idea;L.forEach(l=>$('q-'+l).value=S[l]);queueMicrotask(()=>links())};
+fill();$('idea').oninput=e=>{S.idea=e.target.value;save()};L.forEach(l=>$('q-'+l).oninput=e=>{S[l]=e.target.value;save();links()});
 $('key').value=key;$('key').oninput=e=>{key=e.target.value.trim();save()};
 const used=x=>x.idea.trim()||x.res.length||L.some(l=>x[l].trim());
 const open=x=>{S=x;D.now=x.uid;mark=shot();cur=0;fill();save();note([]);drawM()};
@@ -184,6 +186,29 @@ $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
  D.list=D.list.filter(used);if(!D.list.length)D.list=[blank()];const back=S;S=D.list.find(x=>x.uid===S.uid)||D.list[0];D.now=S.uid;mark=shot();cur=0;save();
  if(!saveOk){D.list=before;S=back;D.now=S.uid;mark=shot();save();return bak('Penyimpanan browser penuh, jadi cadangan tidak dipulihkan. Hapus beberapa ide dulu.',1)}
  fill();note([]);drawM();$('mybox').open=true;bak([add+' ide ditambahkan',upd&&upd+' ide diperbarui',same&&same+' ide dibiarkan karena versi di sini sama atau lebih baru'].filter(Boolean).join(', ')+'.')};
+// Kata kunci dari judul: buang kata sambung dan kata umum, lalu susun paling banyak 3 pencarian.
+const SAMBUNG='yang dan di ke dari pada dalam untuk dengan terhadap oleh sebagai atas antara bagi serta atau tentang melalui berdasarkan secara ini itu adalah apakah bagaimana mengapa para suatu sebuah menurut agar supaya akan dapat bisa berbasis menggunakan kepada hingga sampai'.split(' '),
+ UMUM='analisis analisa studi kajian penelitian pengaruh peran implementasi penerapan upaya tinjauan telaah kasus perspektif efektivitas hubungan uji judul skripsi tesis disertasi pendekatan implikasi implikasinya komparatif deskriptif'.split(' ');
+const keysOf=t=>{const c=[[]];for(const w of t.match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}'’‘`-]*|[:;,.()?!"“”]/gu)||[]){const k=w.toLowerCase();if(!/[\p{L}\p{N}]/u.test(w)||SAMBUNG.includes(k)){if(c.at(-1).length)c.push([])}else if(!UMUM.includes(k))c.at(-1).push(w)}
+ const p=c.filter(x=>x.length),all=[...new Set(p.flat())];if(!all.length)return[];
+ const big=[...p].sort((a,b)=>b.length-a.length)[0],core=p.slice(1).reduce((a,x)=>a.length+x.length<=5?[...a,...x]:a,p[0].slice(0,5)),o=[core,big.slice(0,5),p.length>1?[...p[0].slice(0,3),...p.at(-1).slice(0,2)]:[]];
+ const out=[];for(const x of o){const l=[...new Set(x)].join(' ');if(l&&(x.length>1||all.length===1)&&!out.some(y=>y.toLowerCase()===l.toLowerCase()))out.push(l)}return out};
+const say=m=>{$('mkmsg').textContent=m};
+const links=()=>{for(const l of['en','ar']){const q=lines('id').join('\n'),a=$('tr-'+l);if(q)a.href='https://translate.google.com/?sl=id&tl='+l+'&op=translate&text='+encodeURIComponent(q);else a.removeAttribute('href');a.setAttribute('aria-disabled',String(!q));a.style.opacity=q?1:.5}};
+let sure=0;
+// pesan muncul tepat di bawah tombol yang ditekan
+const put=b=>b.closest('.row').after($('mkmsg'));
+$('mk').onclick=()=>{put($('mk'));const k=keysOf(S.idea);if(!k.length)return say('Tulis judul atau ide dulu.');
+ if(lines('id').length&&!sure){$('mk').textContent='Tekan lagi untuk mengganti kata kunci Indonesia';sure=setTimeout(()=>{sure=0;$('mk').textContent='Buat kata kunci dari judul'},4000);return}
+ clearTimeout(sure);sure=0;$('mk').textContent='Buat kata kunci dari judul';S.id=k.join('\n');fill();save();say('Kata kunci Indonesia sudah diisi. Periksa dulu, lalu terjemahkan ke Inggris dan Arab.')};
+for(const l of['en','ar']){
+ $('tr-'+l).onclick=e=>{put($('tr-'+l));links();if(!lines('id').length){e.preventDefault();say('Isi kata kunci Indonesia dulu.')}else say('Salin hasil terjemahannya, kembali ke sini, lalu tekan "Tempel hasilnya". Periksa istilah khusus, karena terjemahan mesin bisa keliru.')};
+ $('ps-'+l).onclick=async()=>{let t='';say('');put($('ps-'+l));try{t=await navigator.clipboard.readText()}catch(x){$('q-'+l).focus();return say('Browser tidak mengizinkan tempel otomatis. Tekan lama kolom '+NM[l]+', lalu pilih Tempel.')}
+  t=t.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,3).join('\n').slice(0,600);
+  if(!t)return say('Belum ada teks yang disalin.');
+  if(l==='ar'?!isAr(t):isAr(t))return say('Teks yang disalin sepertinya bukan bahasa '+NM[l]+'. Tidak ada yang diubah.');
+  if(l==='en'&&norm(t)===norm(lines('id').join(' ')))return say('Yang tersalin masih kata kunci Indonesia. Salin hasil terjemahannya dulu.');
+  S[l]=t;fill();save();say('Kata kunci '+NM[l]+' sudah diisi.')}}
 const wait1=()=>note(['Tunggu pencarian selesai dulu.']);
 $('idea').addEventListener('change',drawM);
 $('new').onclick=()=>{if(busy)return wait1();add();$('mybox').open=false;note([used(D.list[1]||S)?'Ide sebelumnya sudah tersimpan. Silakan tulis ide baru.':'Silakan tulis ide baru.']);$('idea').focus()};
