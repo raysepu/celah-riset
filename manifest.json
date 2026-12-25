@@ -1,0 +1,16 @@
+{
+  "name": "Bantah Ide",
+  "short_name": "Bantah Ide",
+  "description": "Cek apakah ide penelitianmu sudah pernah diteliti, lalu tulis bedanya.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1d46c9",
+  "theme_color": "#1d46c9",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

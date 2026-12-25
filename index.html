@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bantah Ide</title>
+<meta name="description" content="Cek apakah ide penelitianmu sudah pernah diteliti, lalu tulis bedanya.">
+<meta name="theme-color" content="#1d46c9">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#15171c;--soft:#5b606b;--line:#d9dce3;--fill:#f1f3f7;--main:#1d46c9;--onmain:#fff;--gap:#ffd84d;--ongap:#231c00;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#121419;--ink:#eceef3;--soft:#a5abb8;--line:#343945;--fill:#1d2129;--main:#8ea8ff;--onmain:#0d1433;--gap:#e9bf2f;--ongap:#231c00;--bad:#ff9d94}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:84px;overflow-x:clip}
+main,header>div{max-width:1100px;margin:auto;padding:0 16px}
+header{background:var(--main);color:var(--onmain);padding:18px 0}
+h1{font-size:26px;line-height:1.1;margin:0}header p{margin:4px 0 0}
+h2{font-size:22px;line-height:1.2;margin:24px 0 6px}h3{font-size:17px;line-height:1.35;margin:0}
+p{margin:6px 0 12px;max-width:68ch}.soft{color:var(--soft);font-size:14px}.bad{color:var(--bad)}
+label{display:block;font-weight:600;margin:14px 0 4px}
+input:not([type=checkbox]),textarea,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--soft);border-radius:8px;padding:10px 12px;min-height:46px}
+button{font:inherit;font-weight:600;min-height:44px;border-radius:8px;border:1px solid var(--soft);background:var(--bg);color:var(--ink);padding:8px 14px;cursor:pointer}
+button.main{background:var(--main);color:var(--onmain);border-color:var(--main)}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--gap);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+nav{position:fixed;inset:auto 0 0;display:flex;background:var(--bg);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{flex:1;border:0;padding:6px 2px;font-size:15px}nav button[aria-current=true]{background:var(--fill);color:var(--main)}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.card h3 a{color:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.chips button{font-weight:400;font-size:14px;padding:6px 12px;border-radius:22px}
+.chips button[aria-pressed=true]{background:var(--main);color:var(--onmain);border-color:var(--main)}
+.guess .chips button[aria-pressed=true]{background:var(--fill);color:var(--ink);border:2px dashed var(--main)}
+.dim{font-size:14px;font-weight:600}
+.gap{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.tag{background:var(--gap);color:var(--ongap);border-radius:4px;padding:1px 7px;font-size:14px;font-weight:600}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid var(--line);padding:8px;text-align:center}th{background:var(--fill)}th:first-child{text-align:start}
+td.zero{padding:0}td.zero button{width:100%;border:0;border-radius:0;background:var(--gap);color:var(--ongap)}
+details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+summary::-webkit-details-marker{display:none}details>summary::before{content:"+";width:1.2em;color:var(--main)}details[open]>summary::before{content:"−"}
+.wide{display:none}
+@media(min-width:820px){body{padding-bottom:40px}nav{position:sticky;top:0;inset:0 0 auto;border-top:0;border-bottom:1px solid var(--line);justify-content:center;padding:6px}nav button{flex:0 1 150px}.wide{display:block}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}#list{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}}
+.abs{max-height:30vh;overflow-y:auto;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:10px 0;font-size:15px}
+.guesses{margin:10px 0}.guesses div{padding:6px 0;border-bottom:1px solid var(--line)}
+.act{position:sticky;bottom:76px;display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--bg);padding:10px 0}
+.act .main{grid-column:1/-1;min-height:54px}
+#cek{max-width:680px;margin:auto}
+progress{width:100%;height:8px;accent-color:var(--main)}
+@media(min-width:820px){.act{bottom:0}}
+textarea{line-height:1.45}
+fieldset{border:0;padding:0;margin:16px 0}legend{font-weight:600;padding:0;margin-bottom:6px}
+.pick{display:grid;gap:8px}.pick button{text-align:start;font-weight:400}.pick button[aria-pressed=true]{background:var(--main);color:var(--onmain);border-color:var(--main);font-weight:600}
+main{max-width:760px}.act{position:static}
+body:not([data-t=ide]) header p{display:none}body:not([data-t=ide]) header{padding:10px 0}body:not([data-t=ide]) h1{font-size:20px}
+.jump{display:block;width:100%;text-align:start;font-weight:400;margin:6px 0}.jump[aria-current=true]{border:2px solid var(--main)}a{color:var(--main)}
+main{max-width:760px}header>div{max-width:760px}
+@media(min-width:820px){.pick{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><div><h1>Bantah Ide</h1><p>Cek apakah idemu sudah diteliti, lalu tulis bedanya.</p></div></header>
+<nav aria-label="Langkah"><button data-tab="ide">1. Ide</button><button data-tab="banding">2. Bandingkan</button><button data-tab="hasil">3. Hasil</button></nav>
+<main>
+<section id="ide">
+<h2>Apa ide penelitianmu?</h2>
+<label for="idea">Judul atau ide kasar</label><textarea id="idea" rows="3"></textarea>
+<h3 style="margin-top:20px">Kata kunci untuk membantahnya</h3>
+<p>Tulis satu pencarian per baris, paling banyak 3 baris tiap bahasa. Pakai istilah yang mungkin dipakai penulis lain, bukan hanya istilahmu.</p>
+<div class="three">
+<div><label for="q-id">Indonesia</label><textarea id="q-id" rows="3"></textarea></div>
+<div><label for="q-en">Inggris</label><textarea id="q-en" rows="3"></textarea></div>
+<div><label for="q-ar">Arab</label><textarea id="q-ar" rows="3" dir="rtl" lang="ar"></textarea></div>
+</div>
+<p class="bad" id="framed" hidden>Kamu membukanya di pratinjau, jadi pencarian mungkin diblokir. Unduh file ini, lalu buka di Chrome.</p>
+<div class="row"><button class="main" id="go">Bantah ide ini</button></div>
+<div id="status" role="status" aria-live="polite"></div>
+<label for="ex">Isi dengan contoh</label><select id="ex"><option value="">Pilih contoh…</option><option value="0">Ide yang sudah pernah diteliti (untuk menguji aplikasi)</option><option value="1">Rakakah al-lafz dan riwayat bil ma'na</option><option value="2">Kosongkan semua</option></select>
+<details><summary>Kunci OpenAlex (opsional, gratis)</summary><p class="soft">Ambil di openalex.org/settings/api. Kunci hanya disimpan di browser ini dan dikirim ke OpenAlex. Jangan membagikannya.</p><label for="key">Kunci API</label><input id="key" type="password" autocomplete="off"></details>
+</section>
+<section id="banding" hidden><div id="cmp"></div></section>
+<section id="hasil" hidden><div id="out"></div></section>
+</main>
+<script>
+{
+const FRAMED=self!==top,$=i=>document.getElementById(i);
+const el=(t,p={},...c)=>{const e=document.createElement(t);for(const k in p){if(k==='on')e.addEventListener('click',p[k]);else if(k in e&&k!=='list')e[k]=p[k];else e.setAttribute(k,p[k])}e.append(...c.filter(x=>x!=null));return e};
+const isAr=s=>/[\u0600-\u06ff]/.test(s);
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640\u02bf\u02be\u02bb\u02bc'’‘`]/g,'').toLowerCase().replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\p{L}\p{N}]+/gu,' ').replace(/\b(hadits|hadith|hadist|hadiths|ahadith)\b/g,'hadis').replace(/\bmatn\b/g,'matan').trim();
+const has=(t,w)=>{const n=norm(w);if(!n)return false;if(isAr(w))return t.includes(n.replace(/^ال/,''));return(' '+t+' ').includes(' '+n+(n.length<=4?' ':''))};
+const plain=s=>s?new DOMParser().parseFromString(s,'text/html').body.textContent.replace(/\s+/g,' ').trim():'';
+const abs=ix=>{if(!ix)return'';const o=[];for(const w in ix)for(const p of ix[w])o[p]=w;return o.join(' ')};
+const doiOf=d=>String(d||'').toLowerCase().replace(/^https?:\/\/(dx\.)?doi\.org\//,'');
+
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),tired={},last={};
+async function get(url,src){
+ for(let i=0;;i++){
+  const gap=(last[src]||0)+600-Date.now();if(gap>0)await wait(gap);last[src]=Date.now();
+  try{const j=await once(url,src);tired[src]=false;return j}
+  catch(e){if(!e.busy)throw e;if(i>=(tired[src]?1:2)){tired[src]=true;throw e}await wait(i?4000:1500)}
+ }
+}
+async function once(url,src){
+ let t,busy=false;const late=new Promise((_,no)=>t=setTimeout(()=>no(Error('terlalu lama menjawab')),30000));
+ try{const r=await Promise.race([fetch(url),late]);
+  if(r.status===429){const j=await r.json().catch(()=>({})),why=String(j.reason||'').slice(0,60);busy=true;throw Error((src==='OpenAlex'?(key?'jatah kunci ini habis atau terlalu cepat. Coba lagi nanti':'jatah tanpa kunci habis atau terlalu cepat. Isi kunci gratis di bagian Cari'):'terlalu banyak permintaan. Tunggu sebentar')+(why?' ('+why+')':''))}
+  if(r.status===401||r.status===403)throw Error('ditolak. Periksa kunci API');
+  if(!r.ok)throw Error('kesalahan '+r.status);return await Promise.race([r.json(),late])}
+ catch(e){throw Object.assign(Error(src+': '+(FRAMED&&!/^(jatah|ditolak|terlalu banyak|kesalahan)/.test(e.message)?'pencarian diblokir di pratinjau. Buka file ini di Chrome':e.name==='TypeError'?'tidak tersambung. Periksa internet':e.message)),{busy})}
+ finally{clearTimeout(t)}
+}
+async function openalex(q,n=50){
+ const p=new URLSearchParams({search:q,per_page:n,select:'id,doi,display_name,publication_year,cited_by_count,authorships,primary_location,abstract_inverted_index'});if(key)p.set('api_key',key);
+ const j=await get('https://api.openalex.org/works?'+p,'OpenAlex');
+ return(j.results||[]).map(w=>({title:plain(w.display_name),authors:(w.authorships||[]).slice(0,3).map(x=>x.author?.display_name).filter(Boolean).join(', '),year:w.publication_year||'',venue:w.primary_location?.source?.display_name||'',cites:w.cited_by_count||0,doi:doiOf(w.doi),url:w.doi||w.id||'',abs:abs(w.abstract_inverted_index),src:['OpenAlex']}));
+}
+async function crossref(q,n=40){
+ const p=new URLSearchParams({'query.bibliographic':q,rows:n,select:'DOI,title,author,issued,container-title,is-referenced-by-count,abstract'});
+ const j=await get('https://api.crossref.org/works?'+p,'Crossref');
+ return(j.message?.items||[]).map(w=>({title:plain(w.title?.[0]),authors:(w.author||[]).slice(0,3).map(x=>[x.given,x.family].filter(Boolean).join(' ')||x.name).filter(Boolean).join(', '),year:w.issued?.['date-parts']?.[0]?.[0]||'',venue:plain(w['container-title']?.[0]),cites:w['is-referenced-by-count']||0,doi:doiOf(w.DOI),url:'https://doi.org/'+w.DOI,abs:plain(w.abstract),src:['Crossref']}));
+}
+async function runAll(qs,say){
+ const out=[],err=[];let done=0;
+ const job=async f=>{for(const q of qs){try{out.push(...await f(q))}catch(e){err.push(e.message)}say(++done,qs.length*2)}};
+ await Promise.all([job(openalex),job(crossref)]);
+ return{out,err:[...new Set(err)],failed:err.length,total:qs.length*2};
+}
+
+const EX=[
+ {idea:'Akurasi ChatGPT dalam menilai kesahihan sanad dan matan hadis',id:'akurasi ChatGPT sanad matan hadis\nChatGPT validitas hadis',en:'ChatGPT hadith authenticity evaluation\nlarge language model hadith verification',ar:'الذكاء الاصطناعي الحكم على الحديث'},
+ {idea:"Rakakah al-Lafz antara Pemalsuan dan Riwayat bil Ma'na: Uji Indikator Kebahasaan pada Matan Hadis",id:'rakakah lafaz hadis palsu\nriwayat bil makna hadis\nstilistika hadis palsu',en:'fabricated hadith detection\nnarration of hadith by meaning\nstylometry hadith authenticity',ar:'ركاكة لفظ الحديث الموضوع\nالرواية بالمعنى الحديث\nدراسة أسلوبية الأحاديث الموضوعة'},
+ {idea:'',id:'',en:'',ar:''}];
+const L=['id','en','ar'],NM={id:'Indonesia',en:'Inggris',ar:'Arab'},ST='bantah-ide-v1';
+const REL={sama:'Menjawab pertanyaan yang sama',sebagian:'Hanya temanya sama',beda:'Tidak berkaitan'},READ=['Judul saja','Abstrak','Artikel penuh'];
+let S={...EX[2],res:[],n:10,log:null,novel:'',old:[]},key='',saveOk=true,cur=0;
+try{const s=JSON.parse(localStorage.getItem(ST));if(s&&Array.isArray(s.res)){S={...S,...s};S.res.forEach(a=>{if(a.diff&&!a.mine)a.mine=a.diff;delete a.diff})}key=localStorage.getItem('peta-gap-v1-key')||''}catch(e){}
+const save=()=>{try{localStorage.setItem(ST,JSON.stringify(S));localStorage.setItem('peta-gap-v1-key',key);saveOk=true}catch(e){saveOk=false}};
+const lines=l=>S[l].split('\n').map(s=>s.trim()).filter(Boolean).slice(0,3);
+const note=(ls,err=[])=>$('status').replaceChildren(...ls.map(x=>el('p',{},x)),...err.map(x=>el('p',{className:'bad'},x)),...(saveOk?[]:[el('p',{className:'bad'},'Data tidak bisa disimpan di browser ini. Salin hasilnya sebelum menutup halaman.')]));
+const fill=()=>{$('idea').value=S.idea;L.forEach(l=>$('q-'+l).value=S[l])};
+fill();$('idea').oninput=e=>{S.idea=e.target.value;save()};L.forEach(l=>$('q-'+l).oninput=e=>{S[l]=e.target.value;save()});
+$('key').value=key;$('key').oninput=e=>{key=e.target.value.trim();save()};
+$('ex').onchange=e=>{const x=EX[e.target.value];e.target.value='';if(!x)return;Object.assign(S,x);fill();save();note(['Kolom sudah diisi. Tekan "Bantah ide ini" untuk mencari.'])};
+
+const words=s=>[...new Set(norm(s).split(' ').map(w=>isAr(w)?w.replace(/^ال/,''):w).filter(w=>w.length>2))];
+function rank(list,qs){
+ const seen=new Map(),A=[];
+ for(const a of list){if(!a.title)continue;const t=norm(a.title);if(norm(a.abs)===t||(a.abs||'').length<40)a.abs='';const k=[a.doi&&'d'+a.doi,t.length>12&&'t'+t].filter(Boolean),o=k.map(x=>seen.get(x)).find(Boolean);
+  if(o){o.src=[...new Set([...o.src,...a.src])];o.cites=Math.max(o.cites,a.cites);if(!o.abs)o.abs=a.abs;if(!o.doi&&a.doi){o.doi=a.doi;o.url=a.url}k.forEach(x=>seen.set(x,o));continue}
+  A.push(a);k.forEach(x=>seen.set(x,a))}
+ const T=A.map(a=>[norm(a.title),norm(a.abs)]),W=qs.map(words),idf={};
+ W.flat().forEach(w=>idf[w]??=Math.log(1+A.length/(1+T.filter(t=>has(t[0],w)||has(t[1],w)).length)));
+ // pasangan kata harus berurutan dan berdekatan, supaya kata yang tersebar tidak dianggap frasa
+ const near=(t,ws)=>{if(ws.length<2)return 1;const k=t.split(' '),at=w=>k.flatMap((x,i)=>has(x,w)?[i]:[]);let n=0;
+  for(let i=0;i<ws.length-1;i++){const b=at(ws[i+1]);if(at(ws[i]).some(x=>b.some(y=>y>x&&y-x<=3)))n++}return n/(ws.length-1)};
+ A.forEach((a,i)=>{a.c=W.map(ws=>{const all=ws.reduce((s,w)=>s+idf[w],0);if(!all)return 0;
+   const m=ws.reduce((s,w)=>s+idf[w]*(has(T[i][0],w)?1:has(T[i][1],w)?.6:0),0)/all;return m<.3?m:m*(.55+.45*Math.max(near(T[i][0],ws),.8*near(T[i][1],ws)))});
+  a.score=Math.max(0,...a.c)});
+ // bergiliran antar kata kunci, supaya satu kata kunci tidak memenuhi daftar
+ const L=W.map((_,q)=>A.filter(a=>a.c[q]>=.45).sort((x,y)=>y.c[q]-x.c[q]||y.cites-x.cites)),out=[],put=(a,q)=>{if(!out.includes(a)){a.why=qs[q];out.push(a);return true}};
+ for(let n=0;n<40&&out.length<40;n++){const turn=L.map((l,q)=>({q,a:l.find(a=>!out.includes(a))})).filter(x=>x.a).sort((x,y)=>y.a.c[y.q]-x.a.c[x.q]);if(!turn.length)break;turn.forEach(x=>put(x.a,x.q))}
+ A.sort((x,y)=>y.score-x.score||y.cites-x.cites).filter(a=>a.score>=.3).forEach(a=>out.length<40&&put(a,a.c.indexOf(a.score)));
+ out.forEach(a=>delete a.c);return out;
+}
+$('go').onclick=async()=>{
+ const qs=L.flatMap(lines);if(!S.idea.trim()||!qs.length){note([],['Isi ide dan minimal satu kata kunci.']);return}
+ $('go').disabled=true;note(['Mencari di OpenAlex dan Crossref…']);
+ const r=await runAll(qs,(d,n)=>note(['Pencarian '+d+' dari '+n+' selesai…']));$('go').disabled=false;
+ if(r.failed===r.total){note(['Pencarian belum berhasil.'],r.err);return}
+ const prev=new Map(S.res.map(a=>[norm(a.title),a])),same=S.log&&S.log.idea===S.idea.trim();
+ if(S.log&&!same&&!S.old.includes(S.log.idea))S.old.push(S.log.idea);
+ const mine=S.res.filter(a=>a.manual);
+ const top=rank(r.out,qs).filter(a=>!mine.some(m=>norm(m.title)===norm(a.title)));
+ top.forEach(a=>{const p=same&&prev.get(norm(a.title));if(p)Object.assign(a,{rel:p.rel,they:p.they,mine:p.mine,read:p.read})});
+ if(!same){S.novel='';mine.forEach(a=>{a.rel='';a.they='';a.mine=''})}
+ S.res=[...mine,...top];S.n=Math.min(10+mine.length,S.res.length);
+ S.log={idea:S.idea.trim(),qs,total:r.out.length,failed:r.failed,runs:r.total,langs:L.filter(l=>lines(l).length),date:new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})};
+ cur=0;save();note([top.length?r.out.length+' hasil diperiksa. '+Math.min(10,top.length)+' yang paling mirip siap dibandingkan.':'Tidak ada artikel yang cukup mirip dari '+r.out.length+' hasil. Coba kata kunci yang lebih umum sebelum menyimpulkan.'],r.err);
+ if(S.res.length)$('status').append(el('button',{className:'main',on:()=>tab('banding')},'Mulai bandingkan'));
+};
+const need=()=>S.res.slice(0,S.n);
+const done=a=>a.rel==='beda'||(a.rel&&[a.they,a.mine].every(x=>(x||'').trim().length>=15));
+const meta=a=>[a.authors,a.year,a.venue].filter(Boolean).join(' · ');
+const link=a=>/^https:\/\//.test(a.url||'')?el('a',{href:a.url,target:'_blank',rel:'noopener'},'Buka artikelnya'):null;
+function drawC(){
+ const b=$('cmp'),N=need();
+ if(!N.length){b.replaceChildren(el('h2',{},'Belum ada yang dibandingkan'),el('p',{},'Isi ide dan kata kunci dulu.'),el('button',{className:'main',on:()=>tab('ide')},'Ke langkah 1'));return}
+ if(cur>=N.length){const left=N.filter(a=>!done(a)).length;b.replaceChildren(el('h2',{},left?left+' artikel belum dijawab':'Semua sudah dibandingkan'),el('div',{className:'row'},left?el('button',{className:'main',on:()=>{cur=N.findIndex(a=>!done(a));drawC()}},'Lanjutkan'):null,el('button',{className:left?'':'main',on:()=>tab('hasil')},'Lihat hasil'),S.n<S.res.length?el('button',{on:()=>{cur=S.n;S.n=Math.min(S.n+5,S.res.length);save();drawC()}},'Tambah 5 artikel lagi'):null));return}
+ const a=N[cur];a.read??=a.abs?READ[1]:READ[0];
+ const warn=el('p',{className:'bad',role:'alert'}),hint=el('p',{className:'soft'});
+ const box=(id,k,ph)=>{const t=el('textarea',{id,rows:3,value:a[k]||'',placeholder:ph});t.oninput=()=>{a[k]=t.value;save();check()};return t};
+ const check=()=>{hint.textContent=/^\s*(saya |penelitian ini )?(tidak|belum|hanya)\b/i.test(a.mine||'')||/(tidak|belum) (secara langsung )?(membahas|meneliti)/i.test(a.mine||'')?'Coba tulis apa yang kamu lakukan, bukan apa yang tidak mereka lakukan.':''};
+ const th=box('they','they','apa yang diteliti dan hasil utamanya'),mi=box('mine','mine','apa yang kamu lakukan dan mereka tidak');
+ const ask=el('div',{hidden:!a.rel||a.rel==='beda'},el('label',{htmlFor:'they'},'Artikel ini meneliti…'),th,el('label',{htmlFor:'mine'},'Sedangkan penelitian saya…'),mi,hint),
+  sel=el('select',{id:'read'},...READ.map(x=>el('option',{},x)));sel.value=a.read;sel.onchange=()=>{a.read=sel.value;save()};
+ const pick=el('div',{className:'pick'},...Object.keys(REL).map(k=>el('button',{'aria-pressed':String(a.rel===k),on:e=>{a.rel=k;save();pick.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===e.currentTarget)));ask.hidden=k==='beda';warn.textContent=''}},REL[k])));
+ b.replaceChildren(...[el('p',{className:'soft',id:'pos'},(cur+1)+' dari '+N.length),el('progress',{max:N.length,value:N.filter(done).length,'aria-label':'Artikel yang sudah dijawab'}),
+  el('details',{id:'all'},el('summary',{},'Lihat daftar '+N.length+' artikel'),...N.map((x,i)=>el('button',{className:'jump',dir:'auto','aria-current':String(i===cur),on:()=>{cur=i;drawC();scrollTo(0,0)}},(i+1)+'. '+x.title+(done(x)?' ✓':'')))),
+  el('details',{},el('summary',{},'Lihat idemu'),el('p',{dir:'auto'},S.log?.idea||S.idea)),
+  el('h2',{dir:'auto'},a.title),el('p',{className:'soft',dir:'auto'},meta(a)),a.why?el('p',{className:'soft'},'Muncul karena kata kunci: ',el('bdi',{},a.why)):null,a.abs?el('div',{className:'abs',dir:'auto',tabIndex:0},a.abs):el('p',{className:'soft'},'Abstrak tidak tersedia. Buka artikelnya sebelum menjawab.'),link(a),
+  el('fieldset',{},el('legend',{},'Apa hubungannya dengan idemu?'),pick),ask,el('label',{htmlFor:'read'},'Yang sudah kamu baca'),sel,warn,
+  el('div',{className:'act'},el('button',{className:'main',on:()=>{if(!a.rel){warn.textContent='Pilih dulu hubungannya dengan idemu.';return}if(!done(a)){warn.textContent='Isi kedua kolom, masing-masing satu kalimat. Kalau tidak menemukan bedanya, berarti idemu perlu diubah.';((a.they||'').trim().length<15?th:mi).focus();return}cur++;save();drawC();scrollTo(0,0)}},'Lanjut'),el('button',{disabled:!cur,on:()=>{cur--;drawC();scrollTo(0,0)}},'Kembali'),el('button',{on:()=>{cur++;drawC();scrollTo(0,0)}},'Lewati'))].filter(Boolean));
+}
+function verdict(){
+ const N=need(),D=N.filter(done),s=D.filter(a=>a.rel==='sama'),p=D.filter(a=>a.rel==='sebagian'),g=S.log;
+ if(!g)return null;
+ if(s.length)return['Ide perlu diubah',s.length+' artikel sudah menjawab pertanyaan yang sama. Pakai perbedaan yang kamu tulis untuk mempersempit judulnya, lalu bantah lagi.'];
+ if(D.length<N.length||!N.length)return['Belum selesai',N.length?(N.length-D.length)+' dari '+N.length+' artikel belum dijawab.':'Belum ada artikel yang cukup mirip untuk dibandingkan. Coba kata kunci lain.'];
+ if(g.failed)return['Belum bisa disimpulkan',g.failed+' dari '+g.runs+' pencarian gagal. Ulangi dari langkah 1.'];
+ const only=p.some(a=>a.read===READ[0]);
+ return['Belum terbantah','Keyakinan '+(g.langs.length>=3&&N.length>=10&&!only?'sedang':'rendah')+'. Database ini tidak memuat semua jurnal, jadi cek juga Garuda, Google Scholar, dan repositori kampus.'];
+}
+function draft(){
+ const g=S.log,N=need().filter(a=>done(a)&&a.rel!=='beda');if(!g)return'';
+ const low=s=>/^\p{Lu}\p{Ll}+ \p{Ll}/u.test(s)&&!/^(Ibnu?|Imam|Nabi|Al|Abu|ChatGPT|Allah) /.test(s)?s[0].toLowerCase()+s.slice(1):s;
+ const they=x=>{const t=low(x.trim().replace(/^(artikel ini|dia|ia)\s+/i,''));return dot(/^(me|hanya|tidak|ber)/.test(t)?t:'meneliti '+t)},mine=x=>dot(low(x.trim().replace(/^(sedangkan\s+)?(penelitian saya|penelitian ini|saya)\s+/i,'')));
+ const dot=s=>/[.!?؟]$/.test(s)?s:s+'.';
+ return['PENELITIAN TERDAHULU','',...N.map((a,i)=>(i+1)+'. '+(a.authors||'[Penulis]')+' ('+(a.year||'t.t.')+') menulis "'+a.title+'"'+(a.venue?' dalam '+a.venue:'')+'. Artikel ini '+they(a.they)+' Sedangkan penelitian ini '+mine(a.mine)+(a.read===READ[2]?'':' [Baru dibaca: '+a.read.toLowerCase()+'. Baca lengkap sebelum dikutip.]')),
+  ...(N.length?[]:['[Belum ada artikel mirip yang dijawab.]']),'','KEBARUAN','',S.novel.trim()?dot(S.novel.trim()):'[Tulis satu kalimat: apa yang baru dari penelitianmu?]','',
+  'CATATAN PENCARIAN','','Pencarian dilakukan pada '+g.date+' di OpenAlex dan Crossref dengan kata kunci: '+g.qs.join('; ')+'. Dari '+g.total+' hasil, '+need().filter(done).length+' artikel teratas dibandingkan.'+(g.failed?' '+g.failed+' dari '+g.runs+' pencarian gagal.':''),'','DAFTAR ARTIKEL','',...N.map(a=>'- '+(a.authors||'[Penulis]')+'. ('+(a.year||'t.t.')+'). '+a.title+'.'+(a.venue?' '+a.venue+'.':'')+(a.doi?' https://doi.org/'+a.doi:''))].join('\n');
+}
+function drawH(){
+ const b=$('out'),v=verdict();
+ if(!v){b.replaceChildren(el('h2',{},'Belum ada hasil'),el('p',{},'Mulai dari langkah 1.'),el('button',{className:'main',on:()=>tab('ide')},'Ke langkah 1'));return}
+ const txt=el('textarea',{id:'draft',rows:16,readOnly:true,value:draft()}),msg=el('span',{className:'soft',role:'status'}),nov=el('textarea',{id:'novel',rows:3,value:S.novel});
+ nov.oninput=()=>{S.novel=nov.value;save();txt.value=draft()};
+ const f={title:el('input',{id:'m-t'}),authors:el('input',{id:'m-a'}),year:el('input',{id:'m-y',inputMode:'numeric'}),venue:el('input',{id:'m-v'})},fm=el('p',{className:'bad'});
+ b.replaceChildren(el('h2',{},el('span',{className:'tag',style:'font-size:20px;padding:4px 10px'},v[0])),el('p',{},v[1]),
+  el('div',{className:'row'},v[0]==='Belum selesai'&&need().length?el('button',{className:'main',on:()=>{cur=need().findIndex(a=>!done(a));tab('banding')}},'Lanjut membandingkan'):null,v[0]==='Ide perlu diubah'?el('button',{className:'main',on:()=>tab('ide')},'Ubah ide'):null,el('a',{href:'https://scholar.google.com/scholar?q='+encodeURIComponent(S.log.qs[0]),target:'_blank',rel:'noopener'},'Cek di Google Scholar')),
+  el('label',{htmlFor:'novel'},'Jadi, apa yang baru dari idemu?'),el('p',{className:'soft'},'Sebutkan apa yang kamu uji, pada data apa, dan dibandingkan dengan apa.'),nov,
+  el('h2',{},'Draf untuk proposal'),el('p',{className:'soft'},'Ini bahan mentah dari jawabanmu, bukan tulisan jadi. Periksa nama, tahun, dan isinya sebelum dipakai.'),txt,
+  el('div',{className:'row'},el('button',{className:'main',on:async()=>{try{await navigator.clipboard.writeText(txt.value);msg.textContent='Tersalin.'}catch(e){txt.focus();txt.select();msg.textContent=document.execCommand('copy')?'Tersalin.':'Teks sudah dipilih. Tekan lama lalu Salin.'}}},'Salin draf'),msg),
+  el('details',{},el('summary',{},'Tambah artikel dari tempat lain'),el('p',{className:'soft'},'Untuk artikel yang kamu temukan di Garuda, kitab, atau repositori kampus.'),el('label',{htmlFor:'m-t'},'Judul'),f.title,el('label',{htmlFor:'m-a'},'Penulis'),f.authors,el('label',{htmlFor:'m-y'},'Tahun'),f.year,el('label',{htmlFor:'m-v'},'Jurnal atau kampus'),f.venue,fm,
+   el('div',{className:'row'},el('button',{on:()=>{if(!f.title.value.trim()){fm.textContent='Isi judulnya dulu.';return}const a={manual:true,abs:'',doi:'',url:'',cites:0,src:['Manual']};for(const k in f)a[k]=f[k].value.trim();S.res.unshift(a);S.n++;cur=0;save();tab('banding')}},'Tambahkan dan bandingkan'))),
+  ...(S.old.length?[el('details',{},el('summary',{},'Ide sebelumnya'),...S.old.map(x=>el('p',{dir:'auto'},x)))]:[]));
+}
+function tab(t){document.body.dataset.t=t;document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==t);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.tab===t)));if(t==='banding')drawC();if(t==='hasil')drawH();scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));$('framed').hidden=!FRAMED;tab('ide');
+if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='127.0.0.1')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
