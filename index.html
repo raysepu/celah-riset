@@ -157,7 +157,7 @@ if(!D.list.length)D.list=[blank()];
 S=D.list.find(x=>x.uid===D.now)||D.list.find(x=>D.now&&x.id===D.now)||D.list[0];D.now=S.uid;
 const shot=()=>JSON.stringify({...S,t:0});let mark=shot();
 const save=()=>{const n=shot();if(n!==mark){S.t=Date.now();mark=n}try{localStorage.setItem(ST,JSON.stringify(D));localStorage.setItem('peta-gap-v1-key',key);saveOk=true}catch(e){saveOk=false}};
-const lines=l=>S[l].split('\n').map(s=>s.trim()).filter(Boolean).slice(0,3);
+const lines=l=>S[l].split('\n').map(s=>s.replace(/[*_`#]+/g,'').trim()).filter(Boolean).slice(0,3);
 const note=(ls,err=[])=>$('status').replaceChildren(...ls.map(x=>el('p',{},x)),...err.map(x=>el('p',{className:'bad'},x)),...(saveOk?[]:[el('p',{className:'bad'},'Data tidak bisa disimpan di browser ini. Salin hasilnya sebelum menutup halaman.')]));
 const fill=()=>{$('idea').value=S.idea;L.forEach(l=>$('q-'+l).value=S[l]);queueMicrotask(()=>links())};
 fill();$('idea').oninput=e=>{S.idea=e.target.value;save()};L.forEach(l=>$('q-'+l).oninput=e=>{S[l]=e.target.value;save();links()});
@@ -195,22 +195,74 @@ const keysOf=t=>{const c=[[]];for(const w of t.match(/[\p{L}\p{N}][\p{L}\p{N}\p{
  const out=[];for(const x of o){const l=[...new Set(x)].join(' ');if(l&&(x.length>1||all.length===1)&&!out.some(y=>y.toLowerCase()===l.toLowerCase()))out.push(l)}return out};
 const say=m=>{$('mkmsg').textContent=m};
 const links=()=>{for(const l of['en','ar']){const q=lines('id').join('\n'),a=$('tr-'+l);if(q)a.href='https://translate.google.com/?sl=id&tl='+l+'&op=translate&text='+encodeURIComponent(q);else a.removeAttribute('href');a.setAttribute('aria-disabled',String(!q));a.style.opacity=q?1:.5}};
+// Istilah baku kajian hadis dan Islam, karena terjemahan mesin sering keliru. Format: variasi Indonesia | Inggris | Arab
+const BAKU=`kritik matan,kritik matan hadis;matn criticism;نقد المتن
+kritik sanad;isnad criticism;نقد السند
+kritik hadis;hadith criticism;نقد الحديث
+ibnu adi,ibn adi;Ibn Adi;ابن عدي
+al kamil fi dhuafa,alkamil fi dhuafa,al kamil fi duafa,alkamil fi duafa,kitab alkamil,kitab al kamil;al-Kamil fi Duafa al-Rijal;الكامل في ضعفاء الرجال
+jarh wa tadil,jarh wa tadil,jarh wat tadil,jarh wa al tadil;jarh wa tadil;الجرح والتعديل
+riwayat bil makna,riwayat bil mana,periwayatan bil makna,riwayat bi al mana;narration by meaning;الرواية بالمعنى
+hadis palsu,hadis maudhu,hadis maudu;fabricated hadith;الحديث الموضوع
+hadis dhaif,hadis daif,hadis lemah;weak hadith;الحديث الضعيف
+hadis sahih,hadis shahih;authentic hadith;الحديث الصحيح
+hadis hasan;hasan hadith;الحديث الحسن
+hadis mungkar,hadis munkar;munkar hadith;الحديث المنكر
+hadis syadz,syadz;shadh hadith;الحديث الشاذ
+ilal hadis,illat hadis,ilal al hadis;ilal al-hadith;علل الحديث
+takhrij;takhrij hadith;تخريج الحديث
+mukhtalif hadis,mukhtalif al hadis;mukhtalif al-hadith;مختلف الحديث
+rakakah;rakakah;ركاكة اللفظ
+syarah hadis;hadith commentary;شرح الحديث
+fiqhul hadis,fiqh al hadis,fikih hadis;fiqh al-hadith;فقه الحديث
+ulumul hadis,ilmu hadis;hadith sciences;علوم الحديث
+rijal hadis,ilmu rijal,rijal al hadis;ilm al-rijal;علم الرجال
+imam bukhari,al bukhari,sahih bukhari,shahih bukhari;al-Bukhari;البخاري
+sahih muslim,shahih muslim,muslim bin al hajjaj,imam muslim;Sahih Muslim;صحيح مسلم
+sunan abu dawud,sunan abu daud,abu dawud;Abu Dawud;أبو داود
+tirmidzi,al tirmidzi,at tirmidzi;al-Tirmidhi;الترمذي
+an nasai,al nasai,nasai;al-Nasai;النسائي
+ibnu majah,ibn majah;Ibn Majah;ابن ماجه
+ibnu hajar,ibn hajar;Ibn Hajar;ابن حجر
+ibnu al jauzi,ibn al jauzi,ibnul jauzi;Ibn al-Jawzi;ابن الجوزي
+al uqaili,uqaili;al-Uqayli;العقيلي
+ad daraquthni,al daraquthni,daraquthni;al-Daraqutni;الدارقطني
+ibnu hibban,ibn hibban;Ibn Hibban;ابن حبان
+adz dzahabi,al dzahabi,dzahabi;al-Dhahabi;الذهبي
+al adlabi,al idlibi,idlibi,adlabi;al-Idlibi;الإدلبي
+nahwu;Arabic grammar nahw;النحو
+sharaf,shorof;Arabic morphology;الصرف
+balaghah;balagha rhetoric;البلاغة
+irab;irab;الإعراب
+tafsir;tafsir;التفسير
+maqashid syariah,maqasid syariah;maqasid al-sharia;مقاصد الشريعة
+ushul fikih,ushul fiqh;usul al-fiqh;أصول الفقه
+pesantren;pesantren;المعهد الإسلامي
+bahasa arab;Arabic language;اللغة العربية`.split('\n').map(x=>{const[i,en,ar]=x.split(';');return{i:i.split(','),en,ar}});
+const flat=t=>' '+norm(t).replace(/['’]/g,'')+' ';
+// istilah yang ditemukan, diurutkan sesuai letaknya; istilah pendek yang sudah termuat di istilah panjang dilewati
+const known=t=>{const f=flat(t),o=[];for(const b of BAKU){let best=null;for(const v of b.i){const w=flat(v),p=f.indexOf(w);if(p>=0&&(!best||w.length>best.n))best={p,n:w.length}}if(best)o.push({...b,...best})}
+ return o.filter(a=>!o.some(b=>b!==a&&b.p<=a.p&&b.p+b.n>=a.p+a.n&&b.n>a.n)).sort((a,b)=>a.p-b.p).slice(0,4)};
+const baku=l=>known(S.idea+' . '+lines('id').join(' . ')).map(x=>x[l]);
+const withBaku=(l,t)=>{const b=baku(l),k=b.join(' '),a=t.split('\n').filter(Boolean);if(!k||a.some(x=>norm(x)===norm(k)))return a.slice(0,3).join('\n');return[k,...a].slice(0,3).join('\n')};
+const tidy=x=>x.replace(/[*_`#]+/g,'').replace(/^\s*(?:[-•]|\d+[.)])\s+/,'').replace(/\s+/g,' ').trim();
 let sure=0;
 // pesan muncul tepat di bawah tombol yang ditekan
 const put=b=>b.closest('.row').after($('mkmsg'));
 $('mk').onclick=()=>{put($('mk'));const k=keysOf(S.idea);if(!k.length)return say('Tulis judul atau ide dulu.');
  if(lines('id').length&&!sure){$('mk').textContent='Tekan lagi untuk mengganti kata kunci Indonesia';sure=setTimeout(()=>{sure=0;$('mk').textContent='Buat kata kunci dari judul'},4000);return}
- clearTimeout(sure);sure=0;$('mk').textContent='Buat kata kunci dari judul';S.id=k.join('\n');fill();save();say('Kata kunci Indonesia sudah diisi. Periksa dulu, lalu terjemahkan ke Inggris dan Arab.')};
+ clearTimeout(sure);sure=0;$('mk').textContent='Buat kata kunci dari judul';S.id=k.join('\n');let n=0;for(const l of['en','ar'])if(!S[l].trim()&&baku(l).length){S[l]=withBaku(l,'');n=1}
+ fill();save();say(n?'Kata kunci Indonesia sudah diisi. Istilah yang dikenali juga sudah dimasukkan ke kolom Inggris dan Arab. Periksa, lalu tambah dengan terjemahan kalau perlu.':'Kata kunci Indonesia sudah diisi. Periksa dulu, lalu terjemahkan ke Inggris dan Arab.')};
 for(const l of['en','ar']){
  $('tr-'+l).onclick=e=>{put($('tr-'+l));links();if(!lines('id').length){e.preventDefault();say('Isi kata kunci Indonesia dulu.')}else say('Salin hasil terjemahannya, kembali ke sini, lalu tekan "Tempel hasilnya". Periksa istilah khusus, karena terjemahan mesin bisa keliru.')};
  $('ps-'+l).onclick=async()=>{let t='';say('');put($('ps-'+l));try{t=await navigator.clipboard.readText()}catch(x){$('q-'+l).focus();return say('Browser tidak mengizinkan tempel otomatis. Tekan lama kolom '+NM[l]+', lalu pilih Tempel.')}
-  t=t.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,3).join('\n').slice(0,600);
+  t=t.split('\n').map(tidy).filter(Boolean).slice(0,3).join('\n').slice(0,600);
   if(!t)return say('Belum ada teks yang disalin.');
   if(l==='ar'?!isAr(t):isAr(t))return say('Teks yang disalin sepertinya bukan bahasa '+NM[l]+'. Tidak ada yang diubah.');
   if(l==='en'&&norm(t)===norm(lines('id').join(' ')))return say('Yang tersalin masih kata kunci Indonesia. Salin hasil terjemahannya dulu.');
-  S[l]=t;fill();save();say('Kata kunci '+NM[l]+' sudah diisi.')}}
+  const b=baku(l);S[l]=withBaku(l,t);fill();save();say('Kata kunci '+NM[l]+' sudah diisi.'+(b.length?' Baris pertama memakai istilah baku: '+b.join(', ')+'.':' Periksa nama kitab dan tokoh, karena terjemahan mesin sering keliru.'))}}
 const wait1=()=>note(['Tunggu pencarian selesai dulu.']);
-$('idea').addEventListener('change',drawM);
+$('idea').addEventListener('change',()=>{if(!$('mybox').hidden)drawM()}); // jangan memunculkan daftar saat mengetik: halaman bergeser dan ketukan meleset
 $('new').onclick=()=>{if(busy)return wait1();add();$('mybox').open=false;note([used(D.list[1]||S)?'Ide sebelumnya sudah tersimpan. Silakan tulis ide baru.':'Silakan tulis ide baru.']);$('idea').focus()};
 $('ex').onchange=e=>{const x=EX[e.target.value];e.target.value='';if(!x)return;if(busy)return wait1();if(used(S))add(x);else{Object.assign(S,x);fill();save();drawM()}note(['Kolom sudah diisi. Tekan "Bantah ide ini" untuk mencari.'])};
 
@@ -285,7 +337,8 @@ function verdict(I=S){
 function draft(){
  const g=S.log,N=need().filter(a=>done(a)&&a.rel!=='beda');if(!g)return'';
  const low=s=>/^\p{Lu}\p{Ll}+ \p{Ll}/u.test(s)&&!/^(Ibnu?|Imam|Nabi|Al|Abu|ChatGPT|Allah) /.test(s)?s[0].toLowerCase()+s.slice(1):s;
- const they=x=>{const t=low(x.trim().replace(/^(artikel ini|dia|ia)\s+/i,''));return dot(/^(me|hanya|tidak|ber)/.test(t)?t:'meneliti '+t)},mine=x=>dot(low(x.trim().replace(/^(sedangkan\s+)?(penelitian saya|penelitian ini|saya)\s+/i,'')));
+ const lead=x=>x.trim().replace(/^(sedangkan\s+)?(artikel ini|penelitian ini|penelitian saya|dia|ia|saya)\s+/i,'').replace(/^(temanya|yang (saya |di ?)?teliti( adalah)?|yang sama)\s+/i,(m,a)=>/teliti/i.test(m)?'meneliti ':'');
+ const they=x=>{const t=low(lead(x));return dot(/^(me|hanya|tidak|ber)/.test(t)?t:'meneliti '+t)},mine=x=>dot(low(lead(x)));
  const dot=s=>/[.!?؟]$/.test(s)?s:s+'.';
  return['PENELITIAN TERDAHULU','',...N.map((a,i)=>(i+1)+'. '+(a.authors||'[Penulis]')+' ('+(a.year||'t.t.')+') menulis "'+a.title+'"'+(a.venue?' dalam '+a.venue:'')+'. Artikel ini '+they(a.they)+' Sedangkan penelitian ini '+mine(a.mine)+(a.read===READ[2]?'':' [Baru dibaca: '+a.read.toLowerCase()+'. Baca lengkap sebelum dikutip.]')),
   ...(N.length?[]:['[Belum ada artikel mirip yang dijawab.]']),'','KEBARUAN','',S.novel.trim()?dot(S.novel.trim()):'[Tulis satu kalimat: apa yang baru dari penelitianmu?]','',
