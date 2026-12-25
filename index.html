@@ -56,6 +56,7 @@ body:not([data-t=ide]) header p{display:none}body:not([data-t=ide]) header{paddi
 .jump{display:block;width:100%;text-align:start;font-weight:400;margin:6px 0}.jump[aria-current=true]{border:2px solid var(--main)}a{color:var(--main)}
 main{max-width:760px}header>div{max-width:760px}
 @media(min-width:820px){.pick{grid-template-columns:repeat(3,1fr)}}
+.mine{border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0}.mine[data-now]{border:2px solid var(--main)}.mine .row{margin:8px 0 0}.mine p{margin:0 0 4px;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -63,6 +64,8 @@ main{max-width:760px}header>div{max-width:760px}
 <nav aria-label="Langkah"><button data-tab="ide">1. Ide</button><button data-tab="banding">2. Bandingkan</button><button data-tab="hasil">3. Hasil</button></nav>
 <main>
 <section id="ide">
+<details id="mybox"><summary id="mysum">Ide tersimpan</summary><div id="mylist"></div></details>
+<div class="row"><button id="new">+ Ide baru</button></div>
 <h2>Apa ide penelitianmu?</h2>
 <label for="idea">Judul atau ide kasar</label><textarea id="idea" rows="3"></textarea>
 <h3 style="margin-top:20px">Kata kunci untuk membantahnya</h3>
@@ -75,7 +78,7 @@ main{max-width:760px}header>div{max-width:760px}
 <p class="bad" id="framed" hidden>Kamu membukanya di pratinjau, jadi pencarian mungkin diblokir. Unduh file ini, lalu buka di Chrome.</p>
 <div class="row"><button class="main" id="go">Bantah ide ini</button></div>
 <div id="status" role="status" aria-live="polite"></div>
-<label for="ex">Isi dengan contoh</label><select id="ex"><option value="">Pilih contoh…</option><option value="0">Ide yang sudah pernah diteliti (untuk menguji aplikasi)</option><option value="1">Rakakah al-lafz dan riwayat bil ma'na</option><option value="2">Kosongkan semua</option></select>
+<label for="ex">Isi dengan contoh</label><select id="ex"><option value="">Pilih contoh…</option><option value="0">Ide yang sudah pernah diteliti (untuk menguji aplikasi)</option><option value="1">Rakakah al-lafz dan riwayat bil ma'na</option></select>
 <details><summary>Kunci OpenAlex (opsional, gratis)</summary><p class="soft">Ambil di openalex.org/settings/api. Kunci hanya disimpan di browser ini dan dikirim ke OpenAlex. Jangan membagikannya.</p><label for="key">Kunci API</label><input id="key" type="password" autocomplete="off"></details>
 </section>
 <section id="banding" hidden><div id="cmp"></div></section>
@@ -130,17 +133,38 @@ const EX=[
  {idea:'Akurasi ChatGPT dalam menilai kesahihan sanad dan matan hadis',id:'akurasi ChatGPT sanad matan hadis\nChatGPT validitas hadis',en:'ChatGPT hadith authenticity evaluation\nlarge language model hadith verification',ar:'الذكاء الاصطناعي الحكم على الحديث'},
  {idea:"Rakakah al-Lafz antara Pemalsuan dan Riwayat bil Ma'na: Uji Indikator Kebahasaan pada Matan Hadis",id:'rakakah lafaz hadis palsu\nriwayat bil makna hadis\nstilistika hadis palsu',en:'fabricated hadith detection\nnarration of hadith by meaning\nstylometry hadith authenticity',ar:'ركاكة لفظ الحديث الموضوع\nالرواية بالمعنى الحديث\nدراسة أسلوبية الأحاديث الموضوعة'},
  {idea:'',id:'',en:'',ar:''}];
-const L=['id','en','ar'],NM={id:'Indonesia',en:'Inggris',ar:'Arab'},ST='bantah-ide-v1';
+const L=['id','en','ar'],NM={id:'Indonesia',en:'Inggris',ar:'Arab'},ST='celah-riset-v1',LAMA='bantah-ide-v1';
 const REL={sama:'Menjawab pertanyaan yang sama',sebagian:'Hanya temanya sama',beda:'Tidak berkaitan'},READ=['Judul saja','Abstrak','Artikel penuh'];
-let S={...EX[2],res:[],n:10,log:null,novel:'',old:[]},key='',saveOk=true,cur=0;
-try{const s=JSON.parse(localStorage.getItem(ST));if(s&&Array.isArray(s.res)){S={...S,...s};S.res.forEach(a=>{if(a.diff&&!a.mine)a.mine=a.diff;delete a.diff})}key=localStorage.getItem('peta-gap-v1-key')||''}catch(e){}
-const save=()=>{try{localStorage.setItem(ST,JSON.stringify(S));localStorage.setItem('peta-gap-v1-key',key);saveOk=true}catch(e){saveOk=false}};
+const blank=(x=EX[2])=>({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),...x,res:[],n:10,log:null,novel:'',old:[]});
+// Semua ide disimpan bersama; S selalu menunjuk ke ide yang sedang dibuka.
+let D={now:'',list:[]},S,key='',saveOk=true,cur=0,busy=false;
+const clean=s=>{const o={...blank(),...s};o.res=o.res.filter(a=>a&&a.title);o.res.forEach(a=>{if(a.diff&&!a.mine)a.mine=a.diff;delete a.diff});return o};
+try{const d=JSON.parse(localStorage.getItem(ST));if(d&&Array.isArray(d.list))D={now:d.now,list:d.list.filter(x=>x&&Array.isArray(x.res)).map(clean)};
+ else{const l=JSON.parse(localStorage.getItem(LAMA));if(l&&Array.isArray(l.res))D.list=[clean(l)]}}catch(e){}
+try{key=localStorage.getItem('peta-gap-v1-key')||''}catch(e){}
+if(!D.list.length)D.list=[blank()];
+S=D.list.find(x=>x.id===D.now)||D.list[0];D.now=S.id;
+const save=()=>{try{localStorage.setItem(ST,JSON.stringify(D));localStorage.setItem('peta-gap-v1-key',key);saveOk=true}catch(e){saveOk=false}};
 const lines=l=>S[l].split('\n').map(s=>s.trim()).filter(Boolean).slice(0,3);
 const note=(ls,err=[])=>$('status').replaceChildren(...ls.map(x=>el('p',{},x)),...err.map(x=>el('p',{className:'bad'},x)),...(saveOk?[]:[el('p',{className:'bad'},'Data tidak bisa disimpan di browser ini. Salin hasilnya sebelum menutup halaman.')]));
 const fill=()=>{$('idea').value=S.idea;L.forEach(l=>$('q-'+l).value=S[l])};
 fill();$('idea').oninput=e=>{S.idea=e.target.value;save()};L.forEach(l=>$('q-'+l).oninput=e=>{S[l]=e.target.value;save()});
 $('key').value=key;$('key').oninput=e=>{key=e.target.value.trim();save()};
-$('ex').onchange=e=>{const x=EX[e.target.value];e.target.value='';if(!x)return;Object.assign(S,x);fill();save();note(['Kolom sudah diisi. Tekan "Bantah ide ini" untuk mencari.'])};
+const used=x=>x.idea.trim()||x.res.length||L.some(l=>x[l].trim());
+const open=x=>{S=x;D.now=x.id;cur=0;fill();save();note([]);drawM()};
+const add=x=>{D.list=D.list.filter(used);const n=blank(x);D.list.unshift(n);open(n)};
+function drawM(){
+ const l=D.list.filter(used);$('mybox').hidden=!l.length;$('mysum').textContent='Ide tersimpan ('+l.length+')';
+ $('mylist').replaceChildren(...l.map(x=>{const now=x===S,v=verdict(x),del=el('button',{},'Hapus');let t=0;
+  del.onclick=()=>{if(busy)return wait1();if(!t){del.textContent='Tekan lagi untuk menghapus';t=setTimeout(()=>{t=0;del.textContent='Hapus'},4000);return}
+   clearTimeout(t);D.list=D.list.filter(y=>y!==x);if(!D.list.length)D.list=[blank()];if(now)open(D.list[0]);else{save();drawM()}};
+  const c=el('div',{className:'mine'},el('p',{dir:'auto'},x.idea.trim()||'(tanpa judul)'),el('p',{className:'soft'},v?v[0]+' · '+x.res.slice(0,x.n).filter(done).length+' dari '+Math.min(x.n,x.res.length)+' dibandingkan':'Belum dicari'),
+   el('div',{className:'row'},now?el('span',{className:'soft'},'Sedang dibuka'):el('button',{on:()=>{if(busy)return wait1();open(x);$('mybox').open=false}},'Buka'),del));if(now)c.dataset.now='';return c}));
+}
+const wait1=()=>note(['Tunggu pencarian selesai dulu.']);
+$('idea').addEventListener('change',drawM);
+$('new').onclick=()=>{if(busy)return wait1();add();$('mybox').open=false;note([used(D.list[1]||S)?'Ide sebelumnya sudah tersimpan. Silakan tulis ide baru.':'Silakan tulis ide baru.']);$('idea').focus()};
+$('ex').onchange=e=>{const x=EX[e.target.value];e.target.value='';if(!x)return;if(busy)return wait1();if(used(S))add(x);else{Object.assign(S,x);fill();save();drawM()}note(['Kolom sudah diisi. Tekan "Bantah ide ini" untuk mencari.'])};
 
 const words=s=>[...new Set(norm(s).split(' ').map(w=>isAr(w)?w.replace(/^ال/,''):w).filter(w=>w.length>2))];
 function rank(list,qs){
@@ -164,8 +188,8 @@ function rank(list,qs){
 }
 $('go').onclick=async()=>{
  const qs=L.flatMap(lines);if(!S.idea.trim()||!qs.length){note([],['Isi ide dan minimal satu kata kunci.']);return}
- $('go').disabled=true;note(['Mencari di OpenAlex dan Crossref…']);
- const r=await runAll(qs,(d,n)=>note(['Pencarian '+d+' dari '+n+' selesai…']));$('go').disabled=false;
+ busy=true;$('go').disabled=true;note(['Mencari di OpenAlex dan Crossref…']);
+ const r=await runAll(qs,(d,n)=>note(['Pencarian '+d+' dari '+n+' selesai…']));$('go').disabled=false;busy=false;setTimeout(drawM);
  if(r.failed===r.total){note(['Pencarian belum berhasil.'],r.err);return}
  const prev=new Map(S.res.map(a=>[norm(a.title),a])),same=S.log&&S.log.idea===S.idea.trim();
  if(S.log&&!same&&!S.old.includes(S.log.idea))S.old.push(S.log.idea);
@@ -201,8 +225,8 @@ function drawC(){
   el('fieldset',{},el('legend',{},'Apa hubungannya dengan idemu?'),pick),ask,el('label',{htmlFor:'read'},'Yang sudah kamu baca'),sel,warn,
   el('div',{className:'act'},el('button',{className:'main',on:()=>{if(!a.rel){warn.textContent='Pilih dulu hubungannya dengan idemu.';return}if(!done(a)){warn.textContent='Isi kedua kolom, masing-masing satu kalimat. Kalau tidak menemukan bedanya, berarti idemu perlu diubah.';((a.they||'').trim().length<15?th:mi).focus();return}cur++;save();drawC();scrollTo(0,0)}},'Lanjut'),el('button',{disabled:!cur,on:()=>{cur--;drawC();scrollTo(0,0)}},'Kembali'),el('button',{on:()=>{cur++;drawC();scrollTo(0,0)}},'Lewati'))].filter(Boolean));
 }
-function verdict(){
- const N=need(),D=N.filter(done),s=D.filter(a=>a.rel==='sama'),p=D.filter(a=>a.rel==='sebagian'),g=S.log;
+function verdict(I=S){
+ const N=I.res.slice(0,I.n),D=N.filter(done),s=D.filter(a=>a.rel==='sama'),p=D.filter(a=>a.rel==='sebagian'),g=I.log;
  if(!g)return null;
  if(s.length)return['Ide perlu diubah',s.length+' artikel sudah menjawab pertanyaan yang sama. Pakai perbedaan yang kamu tulis untuk mempersempit judulnya, lalu bantah lagi.'];
  if(D.length<N.length||!N.length)return['Belum selesai',N.length?(N.length-D.length)+' dari '+N.length+' artikel belum dijawab.':'Belum ada artikel yang cukup mirip untuk dibandingkan. Coba kata kunci lain.'];
@@ -234,8 +258,9 @@ function drawH(){
    el('div',{className:'row'},el('button',{on:()=>{if(!f.title.value.trim()){fm.textContent='Isi judulnya dulu.';return}const a={manual:true,abs:'',doi:'',url:'',cites:0,src:['Manual']};for(const k in f)a[k]=f[k].value.trim();S.res.unshift(a);S.n++;cur=0;save();tab('banding')}},'Tambahkan dan bandingkan'))),
   ...(S.old.length?[el('details',{},el('summary',{},'Ide sebelumnya'),...S.old.map(x=>el('p',{dir:'auto'},x)))]:[]));
 }
-function tab(t){document.body.dataset.t=t;document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==t);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.tab===t)));if(t==='banding')drawC();if(t==='hasil')drawH();scrollTo(0,0)}
+function tab(t){if(t==='ide')drawM();document.body.dataset.t=t;document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==t);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.tab===t)));if(t==='banding')drawC();if(t==='hasil')drawH();scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));$('framed').hidden=!FRAMED;tab('ide');
+addEventListener('storage',e=>{if(e.key===ST&&document.hidden)location.reload()});
 if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='127.0.0.1')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
