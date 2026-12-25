@@ -79,6 +79,8 @@ main{max-width:760px}header>div{max-width:760px}
 <div class="row"><button class="main" id="go">Bantah ide ini</button></div>
 <div id="status" role="status" aria-live="polite"></div>
 <label for="ex">Isi dengan contoh</label><select id="ex"><option value="">Pilih contoh…</option><option value="0">Ide yang sudah pernah diteliti (untuk menguji aplikasi)</option><option value="1">Rakakah al-lafz dan riwayat bil ma'na</option></select>
+<details id="bak"><summary>Cadangan</summary><p class="soft">Semua idemu hanya tersimpan di browser ini. Unduh cadangan supaya tidak hilang, atau untuk memindahkannya ke perangkat lain. Kunci OpenAlex tidak ikut disimpan di file cadangan.</p>
+<div class="row"><button id="exp">Unduh cadangan</button><button id="imp">Pulihkan dari file</button></div><input id="file" type="file" accept=".json,application/json" hidden aria-label="File cadangan"><div id="bakmsg" role="status" aria-live="polite"></div></details>
 <details><summary>Kunci OpenAlex (opsional, gratis)</summary><p class="soft">Ambil di openalex.org/settings/api. Kunci hanya disimpan di browser ini dan dikirim ke OpenAlex. Jangan membagikannya.</p><label for="key">Kunci API</label><input id="key" type="password" autocomplete="off"></details>
 </section>
 <section id="banding" hidden><div id="cmp"></div></section>
@@ -135,23 +137,31 @@ const EX=[
  {idea:'',id:'',en:'',ar:''}];
 const L=['id','en','ar'],NM={id:'Indonesia',en:'Inggris',ar:'Arab'},ST='celah-riset-v1',LAMA='bantah-ide-v1';
 const REL={sama:'Menjawab pertanyaan yang sama',sebagian:'Hanya temanya sama',beda:'Tidak berkaitan'},READ=['Judul saja','Abstrak','Artikel penuh'];
-const blank=(x=EX[2])=>({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),...x,res:[],n:10,log:null,novel:'',old:[]});
+// uid = penanda ide. (id, en, ar adalah kata kunci tiap bahasa.)
+const blank=(x=EX[2])=>({uid:Date.now().toString(36)+Math.random().toString(36).slice(2,8),t:0,...x,res:[],n:10,log:null,novel:'',old:[]});
 // Semua ide disimpan bersama; S selalu menunjuk ke ide yang sedang dibuka.
 let D={now:'',list:[]},S,key='',saveOk=true,cur=0,busy=false;
-const clean=s=>{const o={...blank(),...s};o.res=o.res.filter(a=>a&&a.title);o.res.forEach(a=>{if(a.diff&&!a.mine)a.mine=a.diff;delete a.diff});return o};
+// Rapikan data dari penyimpanan atau file, supaya isi yang rusak tidak membuat aplikasi macet.
+const str=(x,n=20000)=>typeof x==='string'||typeof x==='number'?String(x).slice(0,n):'',num=(x,d=0)=>Number.isFinite(+x)&&x!==null?+x:d,arr=x=>Array.isArray(x)?x:[];
+const cleanA=a=>{const o={};for(const k of['title','authors','year','venue','doi','url','abs','why'])o[k]=str(a[k]);o.they=str(a.they);o.mine=str(a.mine||a.diff);o.cites=num(a.cites);o.score=num(a.score);
+ o.src=arr(a.src).map(x=>str(x,40));o.rel=Object.hasOwn(REL,str(a.rel))?a.rel:'';if(READ.includes(a.read))o.read=a.read;if(a.manual)o.manual=true;return o};
+const clean=s=>{const b=blank(),g=s.log&&typeof s.log==='object'?s.log:null,res=arr(s.res).filter(a=>a&&str(a.title)).slice(0,300).map(cleanA);
+ return{uid:str(s.uid,40)||b.uid,t:num(s.t),idea:str(s.idea),id:str(s.id),en:str(s.en),ar:str(s.ar),res,n:Math.min(Math.max(0,num(s.n,10)),res.length),
+  log:g?{idea:str(g.idea),qs:arr(g.qs).map(x=>str(x,500)),total:num(g.total),failed:num(g.failed),runs:num(g.runs),langs:arr(g.langs).filter(l=>L.includes(l)),date:str(g.date,60)}:null,novel:str(s.novel),old:arr(s.old).map(x=>str(x))}};
 try{const d=JSON.parse(localStorage.getItem(ST));if(d&&Array.isArray(d.list))D={now:d.now,list:d.list.filter(x=>x&&Array.isArray(x.res)).map(clean)};
- else{const l=JSON.parse(localStorage.getItem(LAMA));if(l&&Array.isArray(l.res))D.list=[clean(l)]}}catch(e){}
+ else{const l=JSON.parse(localStorage.getItem(LAMA));if(l&&Array.isArray(l.res))D.list=[clean(l)]}}catch(e){try{localStorage.setItem(ST+'-rusak',localStorage.getItem(ST)||'')}catch(x){}}
 try{key=localStorage.getItem('peta-gap-v1-key')||''}catch(e){}
 if(!D.list.length)D.list=[blank()];
-S=D.list.find(x=>x.id===D.now)||D.list[0];D.now=S.id;
-const save=()=>{try{localStorage.setItem(ST,JSON.stringify(D));localStorage.setItem('peta-gap-v1-key',key);saveOk=true}catch(e){saveOk=false}};
+S=D.list.find(x=>x.uid===D.now)||D.list.find(x=>D.now&&x.id===D.now)||D.list[0];D.now=S.uid;
+const shot=()=>JSON.stringify({...S,t:0});let mark=shot();
+const save=()=>{const n=shot();if(n!==mark){S.t=Date.now();mark=n}try{localStorage.setItem(ST,JSON.stringify(D));localStorage.setItem('peta-gap-v1-key',key);saveOk=true}catch(e){saveOk=false}};
 const lines=l=>S[l].split('\n').map(s=>s.trim()).filter(Boolean).slice(0,3);
 const note=(ls,err=[])=>$('status').replaceChildren(...ls.map(x=>el('p',{},x)),...err.map(x=>el('p',{className:'bad'},x)),...(saveOk?[]:[el('p',{className:'bad'},'Data tidak bisa disimpan di browser ini. Salin hasilnya sebelum menutup halaman.')]));
 const fill=()=>{$('idea').value=S.idea;L.forEach(l=>$('q-'+l).value=S[l])};
 fill();$('idea').oninput=e=>{S.idea=e.target.value;save()};L.forEach(l=>$('q-'+l).oninput=e=>{S[l]=e.target.value;save()});
 $('key').value=key;$('key').oninput=e=>{key=e.target.value.trim();save()};
 const used=x=>x.idea.trim()||x.res.length||L.some(l=>x[l].trim());
-const open=x=>{S=x;D.now=x.id;cur=0;fill();save();note([]);drawM()};
+const open=x=>{S=x;D.now=x.uid;mark=shot();cur=0;fill();save();note([]);drawM()};
 const add=x=>{D.list=D.list.filter(used);const n=blank(x);D.list.unshift(n);open(n)};
 function drawM(){
  const l=D.list.filter(used);$('mybox').hidden=!l.length;$('mysum').textContent='Ide tersimpan ('+l.length+')';
@@ -161,6 +171,19 @@ function drawM(){
   const c=el('div',{className:'mine'},el('p',{dir:'auto'},x.idea.trim()||'(tanpa judul)'),el('p',{className:'soft'},v?v[0]+' · '+x.res.slice(0,x.n).filter(done).length+' dari '+Math.min(x.n,x.res.length)+' dibandingkan':'Belum dicari'),
    el('div',{className:'row'},now?el('span',{className:'soft'},'Sedang dibuka'):el('button',{on:()=>{if(busy)return wait1();open(x);$('mybox').open=false}},'Buka'),del));if(now)c.dataset.now='';return c}));
 }
+const bak=(m,bad)=>$('bakmsg').replaceChildren(el('p',{className:bad?'bad':''},m));
+$('exp').onclick=()=>{const l=D.list.filter(used);if(!l.length)return bak('Belum ada ide untuk dicadangkan.',1);
+ const u=URL.createObjectURL(new Blob([JSON.stringify({aplikasi:'CelahRiset',versi:1,dibuat:new Date().toISOString(),ide:l},null,1)],{type:'application/json'})),d=new Date(),p=x=>String(x).padStart(2,'0');
+ const a=el('a',{href:u,download:'celahriset-cadangan-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'.json'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);bak('Cadangan berisi '+l.length+' ide sedang diunduh. Cek folder Download.')};
+$('imp').onclick=()=>{if(busy)return bak('Tunggu pencarian selesai dulu.',1);$('file').click()};
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>3e7)return bak('File terlalu besar untuk cadangan CelahRiset.',1);
+ let l;try{const j=JSON.parse(await f.text());if(j.aplikasi!=='CelahRiset'||!Array.isArray(j.ide))throw 0;l=j.ide.filter(x=>x&&typeof x==='object').map(clean).filter(used)}catch(x){return bak('File ini bukan cadangan CelahRiset, atau isinya rusak. Tidak ada yang diubah.',1)}
+ if(busy)return bak('Tunggu pencarian selesai dulu.',1);
+ let add=0,upd=0,same=0;const before=D.list;D.list=[...before];
+ for(const x of l){const i=D.list.findIndex(y=>y.uid===x.uid);if(i<0){D.list.push(x);add++}else if(x.t>D.list[i].t){D.list[i]=x;upd++}else same++}
+ D.list=D.list.filter(used);if(!D.list.length)D.list=[blank()];const back=S;S=D.list.find(x=>x.uid===S.uid)||D.list[0];D.now=S.uid;mark=shot();cur=0;save();
+ if(!saveOk){D.list=before;S=back;D.now=S.uid;mark=shot();save();return bak('Penyimpanan browser penuh, jadi cadangan tidak dipulihkan. Hapus beberapa ide dulu.',1)}
+ fill();note([]);drawM();$('mybox').open=true;bak([add+' ide ditambahkan',upd&&upd+' ide diperbarui',same&&same+' ide dibiarkan karena versi di sini sama atau lebih baru'].filter(Boolean).join(', ')+'.')};
 const wait1=()=>note(['Tunggu pencarian selesai dulu.']);
 $('idea').addEventListener('change',drawM);
 $('new').onclick=()=>{if(busy)return wait1();add();$('mybox').open=false;note([used(D.list[1]||S)?'Ide sebelumnya sudah tersimpan. Silakan tulis ide baru.':'Silakan tulis ide baru.']);$('idea').focus()};
